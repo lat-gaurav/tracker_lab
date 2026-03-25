@@ -1,0 +1,142 @@
+# =============================================================================
+# CSRT Tracker Configuration
+# Discriminative Correlation Filter with Channel and Spatial Reliability
+# =============================================================================
+# CSRT is a high-accuracy single-object tracker. It is slower than KCF but
+# significantly more robust to deformation, occlusion, and scale change.
+# Tune these parameters to trade accuracy vs. speed.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Feature Channels
+# Each enabled channel adds descriptive power at the cost of speed.
+# -----------------------------------------------------------------------------
+
+# Histogram of Oriented Gradients — captures shape/edge structure.
+# Disable to speed up significantly; good for rigid objects.
+use_hog: true
+
+# Color Names — 11-dimensional colour probability map.
+# Very useful for colour-discriminative targets (colourful clothing, vehicles).
+use_color_names: true
+
+# Grayscale intensity channel.
+# Lightweight; keep enabled unless the target has no useful texture.
+use_gray: true
+
+# Raw RGB channels. Adds colour at lower cost than Color Names.
+# Usually redundant if use_color_names is true.
+use_rgb: false
+
+# Number of HOG channels used (max 18 for 9 orientations × 2 cell types).
+# Reduce (e.g. 9) to halve HOG cost with modest accuracy loss.
+num_hog_channels_used: 18
+
+# HOG gradient magnitude clipping threshold.
+# Reduces the influence of very strong edges. Lower = more contrast sensitivity.
+hog_clip: 0.2
+
+# HOG number of orientation bins.
+hog_orientations: 9.0
+
+# -----------------------------------------------------------------------------
+# Filter Learning
+# -----------------------------------------------------------------------------
+
+# Correlation filter learning rate (0–1).
+# Lower  → slower adaptation, more stable on smooth motion.
+# Higher → faster adaptation, better for fast deformation but may drift.
+filter_lr: 0.02
+
+# Channel-reliability weight learning rate (0–1).
+# Controls how quickly per-channel contributions are re-weighted.
+# Only active when use_channel_weights is true.
+weights_lr: 0.02
+
+# Histogram learning rate for colour model update.
+histogram_lr: 0.04
+
+# Enable per-channel spatial reliability weighting.
+# Improves robustness around edges and partial occlusions; adds ~10% overhead.
+use_channel_weights: true
+
+# Number of ADMM optimisation iterations for filter solve.
+# 4 is the standard default. Increase (e.g. 6–8) for harder sequences; slower.
+admm_iterations: 4
+
+# -----------------------------------------------------------------------------
+# Search Window / Template
+# -----------------------------------------------------------------------------
+
+# Padding factor around the target bounding box for the search region.
+# 3.0 means the search window is 7× the target size (1 + 2×padding).
+# Increase (e.g. 4.0) for fast-moving targets; decreases for dense scenes.
+padding: 3.0
+
+# Template size (pixels). The target crop is resized to fit within this area.
+# Larger → finer detail but slower FFT. Smaller → faster but less precise.
+template_size: 200.0
+
+# Gaussian label sigma (spatial smoothness of the desired response).
+# Lower → sharper peak (more precise localisation, may overfit).
+# Higher → broader peak (more tolerance to small misalignments).
+gsl_sigma: 1.0
+
+# Window function applied to the template before FFT.
+# Options: "hann" (smooth, default), "cheb" (sharper, use cheb_attenuation),
+#          "kaiser" (tuneable sidelobe, use kaiser_alpha)
+window_function: hann
+
+# Kaiser window sidelobe attenuation parameter (only used if window_function=kaiser).
+kaiser_alpha: 3.75
+
+# Chebyshev window sidelobe attenuation in dB (only used if window_function=cheb).
+cheb_attenuation: 45.0
+
+# -----------------------------------------------------------------------------
+# Scale Estimation
+# -----------------------------------------------------------------------------
+
+# Number of scale levels tested each frame (odd number recommended).
+# More levels → finer scale adaptation but slower. Set 1 to disable scaling.
+number_of_scales: 33
+
+# Scale filter learning rate.
+# Lower → slower scale adaptation (good for rigid objects).
+scale_lr: 0.025
+
+# Multiplicative step between consecutive scale levels.
+# Smaller (e.g. 1.01) → finer scale resolution. Larger → wider range, coarser.
+scale_step: 1.02
+
+# Maximum area (pixels²) of the scale model template.
+scale_model_max_area: 512.0
+
+# Sigma factor for scale estimation Gaussian label.
+scale_sigma_factor: 0.25
+
+# -----------------------------------------------------------------------------
+# Segmentation
+# -----------------------------------------------------------------------------
+
+# Use colour-histogram segmentation to create a spatial reliability mask.
+# Greatly improves handling of non-rectangular objects and partial occlusion.
+# Disable to reduce CPU cost by ~15–20%.
+use_segmentation: true
+
+# Number of histogram bins per channel for the segmentation model.
+histogram_bins: 16
+
+# Background expansion ratio for colour model sampling.
+# 2 = sample background from a region 2× the size of the target bounding box.
+background_ratio: 2
+
+# -----------------------------------------------------------------------------
+# Detection / Failure Threshold
+# -----------------------------------------------------------------------------
+
+# Peak-to-sidelobe ratio (PSR) threshold for declaring tracking failure.
+# If the filter response peak divided by the mean sidelobe falls below this,
+# the tracker reports "lost". Lower → more tolerant (fewer false failures).
+# Higher → stricter (faster recovery trigger but more false alarms).
+psr_threshold: 0.035

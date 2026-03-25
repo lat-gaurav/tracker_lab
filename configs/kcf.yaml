@@ -1,0 +1,96 @@
+# =============================================================================
+# KCF Tracker Configuration
+# Kernelised Correlation Filters
+# =============================================================================
+# KCF is a fast single-object tracker based on dense sampling in the Fourier
+# domain. It is significantly faster than CSRT with slightly lower accuracy.
+# Best suited for rigid objects with moderate motion and no heavy occlusion.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Kernel / Response
+# -----------------------------------------------------------------------------
+
+# RBF kernel bandwidth (Gaussian kernel sigma).
+# Lower  → sharper kernel, faster response but more sensitive to noise.
+# Higher → smoother kernel, more stable but less precise localisation.
+sigma: 0.2
+
+# Regularisation parameter (lambda) for the ridge regression solver.
+# Very small value; increase slightly (e.g. 0.001) to reduce overfitting
+# on textureless targets.
+lambda_: 0.0001
+
+# Output label Gaussian sigma as a fraction of the search window size.
+# Lower → tighter desired response peak (more precise but stricter).
+output_sigma_factor: 0.0625
+
+# Enable circular boundary conditions (wrap-around kernel).
+# Slightly improves accuracy near frame boundaries; minor overhead.
+wrap_kernel: false
+
+# -----------------------------------------------------------------------------
+# Model Update
+# -----------------------------------------------------------------------------
+
+# Linear interpolation factor for model update (0–1).
+# Lower  → slow adaptation (stable on smooth, predictable motion).
+# Higher → fast adaptation (handles deformation/appearance change, may drift).
+interp_factor: 0.075
+
+# Learning rate for PCA subspace update (only when compress_feature is true).
+pca_learning_rate: 0.15
+
+# -----------------------------------------------------------------------------
+# Feature Descriptors
+# -----------------------------------------------------------------------------
+
+# Descriptor used WITHOUT PCA compression (desc_npca).
+# Bit flags — add values to combine:
+#   1 = GRAY (grayscale intensity)
+#   2 = CN   (Color Names — 10-dim colour probability)
+#   4 = HOG  (Histogram of Oriented Gradients)
+# Default: 1 (GRAY only, fast)
+# For colour targets try: 3 (GRAY + CN)
+desc_npca: 1
+
+# Descriptor used WITH PCA compression (desc_pca).
+# Same bit flags as desc_npca. Applied before dimensionality reduction.
+# Default: 2 (CN)
+# Recommended: 2 (CN) or 6 (CN + HOG) for richer features
+desc_pca: 2
+
+# Enable PCA dimensionality reduction on the feature descriptor.
+# Reduces feature dimension to `compressed_size`, speeding up convolution.
+compress_feature: true
+
+# Number of principal components to keep after PCA reduction.
+# Lower → faster but less discriminative. Typical range: 2–4.
+compressed_size: 2
+
+# Whether to split real/imaginary components of the kernel coefficient.
+# Improves accuracy at minor cost. Recommended: true.
+split_coeff: true
+
+# -----------------------------------------------------------------------------
+# Search Window / Scale
+# -----------------------------------------------------------------------------
+
+# Resize the target patch to speed up computation.
+# When true, patches larger than max_patch_size are downsampled before FFT.
+# Disable only if tracking very small objects where resizing loses detail.
+resize: true
+
+# Maximum patch area (pixels²) before resizing is applied.
+# 6400 = 80×80 px. Increase for large high-res targets; increases compute cost.
+max_patch_size: 6400
+
+# -----------------------------------------------------------------------------
+# Detection / Failure Threshold
+# -----------------------------------------------------------------------------
+
+# Minimum filter response value to accept a detection as valid.
+# If the peak response falls below this, the update step is skipped.
+# Lower → update more aggressively (may drift on fast motion).
+# Higher → only update when confident (safer but slower to re-acquire).
+detect_thresh: 0.5

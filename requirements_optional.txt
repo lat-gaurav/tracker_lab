@@ -1,0 +1,16 @@
+# SiamRPN via PySOT
+# Install instructions:
+#   git clone https://github.com/STVIR/pysot.git
+#   cd pysot && pip install -e .
+#   Download weights from: https://github.com/STVIR/pysot/blob/master/MODEL_ZOO.md
+#   Place config + model under: models/siamrpn/config.yaml + models/siamrpn/model.pth
+pysot
+
+# OStrack
+# Install instructions:
+#   git clone https://github.com/botaoye/OSTrack.git third_party/OSTrack
+#   cd third_party/OSTrack && pip install -r requirements.txt
+#   Download weights: https://github.com/botaoye/OSTrack (OSTrack-256 or OSTrack-384)
+#   Place under: models/ostrack/ostrack256.pth (or ostrack384.pth)
+torch>=1.13.0
+timm>=0.6.0
