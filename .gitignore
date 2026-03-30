@@ -43,3 +43,10 @@ config/default.json
 # Logs / temp
 *.log
 *.tmp
+
+# Video files
+video_test/
+*.mp4
+*.avi
+*.mov
+*.mkv

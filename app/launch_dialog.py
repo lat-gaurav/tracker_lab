@@ -5,22 +5,13 @@ from pathlib import Path
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
-    QLabel, QLineEdit, QPushButton, QComboBox,
-    QGroupBox, QCheckBox, QSpinBox, QDialogButtonBox,
+    QDialog, QVBoxLayout, QHBoxLayout,
+    QLabel, QLineEdit, QPushButton,
+    QGroupBox, QCheckBox, QSpinBox,
     QFileDialog, QSizePolicy,
 )
 
 _DEFAULT_VIDEO = "/Users/gaurav/classic_tracker/video_test/nadir_crosswalk_ped.mp4"
-
-# Human-readable display names for tracker keys
-_TRACKER_LABELS = {
-    "csrt":      "CSRT  (OpenCV)",
-    "kcf":       "KCF  (OpenCV)",
-    "bytetrack": "ByteTrack  (YOLO)",
-    "siamrpn":   "SiamRPN  (PySOT)",
-    "ostrack":   "OSTrack  (third-party)",
-}
 
 _DARK = """
 QDialog, QWidget {
@@ -63,7 +54,6 @@ class LaunchDialog(QDialog):
         self.setMinimumWidth(560)
         self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
         self._build_ui()
-        self._populate_trackers()
 
     # ── UI construction ───────────────────────────────────────────────────────
 
@@ -106,27 +96,6 @@ class LaunchDialog(QDialog):
 
         root.addWidget(vid_group)
 
-        # ── Tracker selection ─────────────────────────────────────────────────
-        trk_group = QGroupBox("Tracker")
-        trk_layout = QVBoxLayout(trk_group)
-        trk_layout.setSpacing(8)
-
-        combo_row = QHBoxLayout()
-        combo_row.addWidget(QLabel("Tracker:"))
-        self._tracker_combo = QComboBox()
-        self._tracker_combo.setMinimumWidth(240)
-        self._tracker_combo.currentIndexChanged.connect(self._on_tracker_changed)
-        combo_row.addWidget(self._tracker_combo)
-        combo_row.addStretch()
-        trk_layout.addLayout(combo_row)
-
-        self._tracker_note = QLabel("")
-        self._tracker_note.setObjectName("unavailLabel")
-        self._tracker_note.setWordWrap(True)
-        trk_layout.addWidget(self._tracker_note)
-
-        root.addWidget(trk_group)
-
         # ── Buttons ───────────────────────────────────────────────────────────
         btn_row = QHBoxLayout()
         btn_row.addStretch()
@@ -140,32 +109,6 @@ class LaunchDialog(QDialog):
         self._launch_btn.clicked.connect(self.accept)
         btn_row.addWidget(self._launch_btn)
         root.addLayout(btn_row)
-
-    def _populate_trackers(self):
-        try:
-            from trackers import list_trackers
-            available, unavailable = list_trackers()
-        except Exception:
-            available, unavailable = ["csrt"], {}
-
-        for name in available:
-            label = _TRACKER_LABELS.get(name, name.upper())
-            self._tracker_combo.addItem(label, userData=name)
-
-        for name, reason in unavailable.items():
-            label = _TRACKER_LABELS.get(name, name.upper()) + "  [unavailable]"
-            idx = self._tracker_combo.count()
-            self._tracker_combo.addItem(label, userData=name)
-            # Grey out unavailable entries via the model
-            model = self._tracker_combo.model()
-            item  = model.item(idx)
-            if item:
-                from PyQt5.QtGui import QColor
-                item.setForeground(QColor("#666666"))
-                item.setEnabled(False)
-
-        if self._tracker_combo.count() > 0:
-            self._tracker_combo.setCurrentIndex(0)
 
     # ── slots ─────────────────────────────────────────────────────────────────
 
@@ -182,17 +125,6 @@ class LaunchDialog(QDialog):
         self._file_edit.setEnabled(not on)
         self._cam_spin.setEnabled(on)
 
-    def _on_tracker_changed(self, _idx: int):
-        name = self._tracker_combo.currentData()
-        notes = {
-            "csrt":      "Full CSRT deep-dive: live param sliders, Kalman, jump detector.",
-            "kcf":       "KCF tracker — fast, no deep-dive params panel.",
-            "bytetrack": "YOLO + ByteTrack — requires ultralytics & lapx.",
-            "siamrpn":   "SiamRPN — requires PySOT installation.",
-            "ostrack":   "OSTrack — requires third_party/OSTrack setup.",
-        }
-        self._tracker_note.setText(notes.get(name or "", ""))
-
     # ── result accessors ──────────────────────────────────────────────────────
 
     @property
@@ -204,4 +136,4 @@ class LaunchDialog(QDialog):
 
     @property
     def tracker_name(self) -> str:
-        return self._tracker_combo.currentData() or "csrt"
+        return "csrt"
